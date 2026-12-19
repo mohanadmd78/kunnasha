@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>كناشة الفوائد</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6b57">
+<style>
+:root{--bg:#faf6ee;--card:#fff;--ink:#2a2520;--mute:#7a7066;--acc:#1f6b57;--acc2:#e8f1ee;--line:#e5dccb;--warn:#b4531f}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a17;--card:#26241f;--ink:#efe9dd;--mute:#a39a8c;--acc:#5fc4a5;--acc2:#23332e;--line:#3a362e;--warn:#e89a6a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Amiri",Tahoma,serif;font-size:18px;line-height:1.9;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.w{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:26px;margin:6px 0 2px;color:var(--acc)}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:6px 14px;cursor:pointer}
+.btn.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn.s{padding:2px 10px;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{min-height:110px;resize:vertical}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 12px;cursor:pointer;font-size:15px}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.card .t{white-space:pre-wrap;word-break:break-word}
+.meta{color:var(--mute);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.tag{background:var(--acc2);color:var(--acc);border-radius:6px;padding:0 8px;font-size:13px}
+.tag.q{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.card img{max-width:100%;border-radius:8px;margin-top:8px;display:block}
+.panel{display:none}.panel.show{display:block}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+label.ck{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:16px}
+label.ck input{width:auto}
+.st{color:var(--mute);font-size:14px;min-height:22px}
+.empty{text-align:center;color:var(--mute);padding:30px 0}
+.sync{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>كناشة الفوائد</h1>
+<p class="sub">ما يمرّ بك من فائدة، اجمعه هنا، وراجعه، واسأل عنه، وشاركه. <span class="sync" id="sync"></span></p>
+<div class="bar">
+<button class="btn" id="add">+ فائدة جديدة</button>
+<button class="btn o" id="rev">مراجعة</button>
+<button class="btn o" id="exp">تصدير</button>
+<button class="btn o" id="cfgb">⚙ الربط</button>
+</div>
+
+<div class="card panel" id="cfg">
+<div class="sub">البيانات تُحفظ في مستودع GitHub <b>خاص</b> باسمك. التوكن يبقى في هذا المتصفح فقط.</div>
+<div class="row"><input id="c_o" placeholder="اسم حسابك (owner)" dir="ltr"><input id="c_r" placeholder="اسم مستودع البيانات" dir="ltr"></div>
+<input id="c_t" type="password" placeholder="التوكن (github_pat_…)" dir="ltr">
+<div class="bar"><button class="btn" id="c_s">حفظ واختبار</button><button class="btn o" id="c_x">فصل الربط</button><button class="btn o" id="c_c">إغلاق</button></div>
+<div class="st" id="c_st"></div>
+</div>
+
+<div class="card panel" id="form">
+<textarea id="txt" placeholder="نص الفائدة"></textarea>
+<div class="bar">
+<button class="btn o s" id="cam">📷 تصوير / اختيار صورة</button>
+<input type="file" id="file" accept="image/*" hidden>
+<button class="btn o s" id="ocr" hidden>استخراج النص (تجريبي)</button>
+</div>
+<img id="pv" alt="" style="max-width:100%;border-radius:8px;display:none">
+<div class="st" id="st"></div>
+<div class="row">
+<div><input id="sec" list="secs" placeholder="القسم (فقه، لغة، تفسير…)"><datalist id="secs"></datalist></div>
+<div><input id="src" placeholder="المصدر (اختياري)"></div>
+</div>
+<label class="ck"><input type="checkbox" id="q"> أريد السؤال عنها</label>
+<div class="bar"><button class="btn" id="save">حفظ</button><button class="btn o" id="cancel">إلغاء</button></div>
+</div>
+
+<input id="search" placeholder="بحث في الفوائد…">
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LK="kunnasha.items",CK="kunnasha.cfg";
+let items=[],filter="all",editing=null,photoBlob=null,photoId=null,reviewMode=false,revQueue=[],revI=0;
+let cfg=null,sha=null,dirty=false,busy=false,timer=null;
+try{cfg=JSON.parse(localStorage.getItem(CK)||"null")}catch(e){}
+try{items=JSON.parse(localStorage.getItem(LK)||"[]")}catch(e){}
+
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const enc=s=>btoa(unescape(encodeURIComponent(s)));
+const dec=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,""))));
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}};
+const live=()=>items.filter(i=>!i.del);
+function setSync(m){$("sync").textContent=m}
+
+/* ---------- GitHub ---------- */
+function gh(path,opt){
+  opt=opt||{};
+  return fetch("https://api.github.com/repos/"+cfg.o+"/"+cfg.r+"/contents/"+path,{
+    method:opt.method||"GET",
+    headers:Object.assign({"Authorization":"Bearer "+cfg.t,"Accept":opt.raw?"application/vnd.github.raw+json":"application/vnd.github+json"},opt.body?{"Content-Type":"application/json"}:{}),
+    body:opt.body?JSON.stringify(opt.body):undefined
+  });
+}
+function merge(a,b){
+  const m=new Map();
+  [...a,...b].forEach(x=>{const o=m.get(x.id);if(!o||(x.up||0)>=(o.up||0))m.set(x.id,x)});
+  return [...m.values()].sort((x,y)=>(y.at||0)-(x.at||0));
+}
+async function sync(retry){
+  if(!cfg||busy)return;
+  busy=true;setSync("جارٍ المزامنة…");
+  try{
+    const r=await gh("data.json");
+    let remote=[];sha=null;
+    if(r.status===200){const j=await r.json();sha=j.sha;remote=(JSON.parse(dec(j.content)).items)||[]}
+    else if(r.status!==404){throw new Error(r.status===401||r.status===403?"auth":"http"+r.status)}
+    const merged=merge(remote,items);
+    const changed=JSON.stringify(merged)!==JSON.stringify(remote);
+    items=merged;saveLocal();render();
+    if(changed||sha===null){
+      const w=await gh("data.json",{method:"PUT",body:{message:"sync",content:enc(JSON.stringify({items},null,0)),sha:sha||undefined}});
+      if(w.status===409||w.status===422){busy=false;if(!retry)return sync(true);throw new Error("conflict")}
+      if(!w.ok)throw new Error(w.status===403||w.status===401?"auth":"http"+w.status);
+    }
+    dirty=false;setSync("✓ تمت المزامنة");
+  }catch(e){setSync(e.message==="auth"?"⚠ التوكن لا يملك صلاحية الكتابة":"⚠ تعذرت المزامنة، البيانات محفوظة على الجهاز")}
+  busy=false;
+}
+function later(){dirty=true;clearTimeout(timer);timer=setTimeout(()=>sync(),900)}
+function b64blob(b){return new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(",")[1]);f.readAsDataURL(b)})}
+async function uploadPhoto(blob,id){
+  const w=await gh("photos/"+id+".jpg",{method:"PUT",body:{message:"photo",content:await b64blob(blob)}});
+  if(!w.ok)throw new Error("photo");
+}
+const pcache={};
+async function loadPhotos(){
+  document.querySelectorAll("img[data-p]").forEach(async im=>{
+    const id=im.dataset.p;
+    if(!pcache[id]){
+      try{const r=await gh("photos/"+id+".jpg",{raw:true});if(!r.ok)return;pcache[id]=URL.createObjectURL(await r.blob())}catch(e){return}
+    }
+    im.src=pcache[id];
+  });
+}
+
+/* ---------- items ---------- */
+function put(it){
+  it.up=Date.now();
+  const i=items.findIndex(x=>x.id===it.id);
+  if(i>=0)items[i]=it;else items.unshift(it);
+  saveLocal();render();later();
+}
+function del(id){put({id,del:true,at:0})}
+const sections=()=>[...new Set(live().map(i=>i.sec).filter(Boolean))];
+
+function cardHTML(i){
+  return '<div class="card" data-id="'+esc(i.id)+'"><div class="t">'+esc(i.text)+'</div>'+
+  (i.photo?'<img data-p="'+esc(i.photo)+'" alt="">':"")+
+  '<div class="meta">'+(i.sec?'<span class="tag">'+esc(i.sec)+'</span>':"")+(i.q?'<span class="tag q">للسؤال</span>':"")+
+  (i.src?'<span>'+esc(i.src)+'</span>':"")+'<span>مراجعات: '+(i.revs||0)+'</span></div>'+
+  '<div class="acts"><button class="btn o s" data-a="share">مشاركة</button><button class="btn o s" data-a="q">'+(i.q?"تم السؤال":"أريد السؤال")+'</button><button class="btn o s" data-a="edit">تعديل</button><button class="btn o s" data-a="del">حذف</button></div></div>';
+}
+function render(){
+  $("secs").innerHTML=sections().map(s=>'<option value="'+esc(s)+'">').join("");
+  const chips=[["all","الكل"],["q","للسؤال"],...sections().map(s=>[s,s])];
+  $("chips").innerHTML=chips.map(([k,l])=>'<button class="chip'+(filter===k?" on":"")+'" data-k="'+esc(k)+'">'+esc(l)+'</button>').join("");
+  if(reviewMode){renderReview();return}
+  const qs=$("search").value.trim();
+  let list=live().filter(i=>filter==="all"||(filter==="q"?i.q:i.sec===filter));
+  if(qs)list=list.filter(i=>((i.text||"")+(i.src||"")+(i.sec||"")).includes(qs));
+  $("list").innerHTML=list.length?list.map(cardHTML).join(""):'<div class="empty">لا توجد فوائد هنا بعد.</div>';
+  loadPhotos();
+}
+$("chips").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;filter=k;reviewMode=false;render()};
+$("search").oninput=()=>{reviewMode=false;render()};
+$("list").onclick=e=>{
+  const a=e.target.dataset.a,c=e.target.closest(".card");if(!a||!c)return;
+  const it=items.find(x=>x.id===c.dataset.id);if(!it)return;
+  if(a==="del"){if(e.target.dataset.sure)del(it.id);else{e.target.dataset.sure=1;e.target.textContent="تأكيد الحذف"}}
+  else if(a==="q"){it.q=!it.q;put(it)}
+  else if(a==="edit")openForm(it);
+  else if(a==="share")share(it);
+  else if(a==="rv"){it.revs=(it.revs||0)+1;it.last=Date.now();put(it);revI++;renderReview()}
+  else if(a==="skip"){revI++;renderReview()}
+};
+function note(m){const s=$("st");s.textContent=m;setTimeout(()=>{if(s.textContent===m)s.textContent=""},3000)}
+async function share(it){
+  const t=it.text+(it.src?"\n\n— "+it.src:"")+(it.sec?"\n["+it.sec+"]":"");
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);setSync("تم نسخ الفائدة")}catch(e){setSync("تعذر النسخ")}
+}
+$("rev").onclick=()=>{reviewMode=true;revQueue=live().sort((a,b)=>(a.last||0)-(b.last||0));revI=0;renderReview()};
+function renderReview(){
+  const L=$("list");
+  if(revI>=revQueue.length){reviewMode=false;L.innerHTML='<div class="empty">'+(revQueue.length?"انتهت جلسة المراجعة.":"لا توجد فوائد للمراجعة.")+'<br><button class="btn o s" id="back">رجوع</button></div>';$("back").onclick=render;return}
+  const it=revQueue[revI];
+  L.innerHTML='<div class="sub">مراجعة '+(revI+1)+' من '+revQueue.length+'</div>'+
+  cardHTML(it).replace('<div class="acts">','<div class="acts"><button class="btn s" data-a="rv">راجعتها</button><button class="btn o s" data-a="skip">التالية</button>');
+  loadPhotos();
+}
+
+/* ---------- form ---------- */
+function openForm(it){
+  editing=it||null;photoBlob=null;photoId=it&&it.photo||null;
+  $("form").classList.add("show");
+  $("txt").value=it?it.text:"";
+  $("sec").value=it?it.sec||"":(filter!=="all"&&filter!=="q"?filter:"");
+  $("src").value=it?it.src||"":"";$("q").checked=!!(it&&it.q);
+  $("pv").style.display="none";$("ocr").hidden=true;$("st").textContent="";$("txt").focus();
+}
+$("add").onclick=()=>openForm(null);
+$("cancel").onclick=()=>$("form").classList.remove("show");
+$("cam").onclick=()=>$("file").click();
+function shrink(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const r=Math.min(1,1400/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(b=>b?res(b):rej(),"image/jpeg",0.8)};
+  img.onerror=rej;img.src=u;
+})}
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{photoBlob=await shrink(f)}catch(err){note("تعذرت قراءة الصورة");return}
+  $("pv").src=URL.createObjectURL(photoBlob);$("pv").style.display="block";$("ocr").hidden=false;e.target.value="";
+};
+$("ocr").onclick=async()=>{
+  if(!photoBlob)return;
+  $("st").textContent="جارٍ تحميل محرك القراءة وقراءة الصورة… قد يطول أول مرة.";
+  try{
+    if(!window.Tesseract){await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+    const r=await Tesseract.recognize(photoBlob,"ara");
+    const t=(r.data.text||"").trim();
+    $("txt").value=$("txt").value?$("txt").value+"\n\n"+t:t;
+    $("st").textContent="تمت القراءة. القراءة الآلية للعربي ضعيفة، فصحّح النص بنفسك قبل الحفظ.";
+  }catch(err){$("st").textContent="تعذرت القراءة، اكتب النص يدويا."}
+};
+$("save").onclick=async()=>{
+  const text=$("txt").value.trim();
+  if(!text&&!photoBlob&&!photoId){$("st").textContent="اكتب الفائدة أو أرفق صورة.";return}
+  $("save").disabled=true;
+  let photo=photoId;
+  if(photoBlob){
+    if(cfg){
+      const pid="p"+Date.now().toString(36);
+      $("st").textContent="جارٍ رفع الصورة…";
+      try{await uploadPhoto(photoBlob,pid);photo=pid}catch(e){$("st").textContent="تعذر رفع الصورة، سأحفظ النص فقط."}
+    }else $("st").textContent="اربط GitHub أولا لحفظ الصور، سأحفظ النص فقط.";
+  }
+  const it=Object.assign(editing||{id:"f"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),revs:0,last:0},
+    {text:text||"(صورة)",sec:$("sec").value.trim(),src:$("src").value.trim(),q:$("q").checked});
+  if(photo)it.photo=photo;
+  put(it);
+  $("save").disabled=false;$("form").classList.remove("show");
+};
+$("exp").onclick=()=>{
+  const body=live().map(i=>"["+(i.sec||"بلا قسم")+"] "+i.text+(i.src?"\n— "+i.src:"")).join("\n\n---\n\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:"text/plain;charset=utf-8"}));a.download="kunnasha.txt";a.click();
+};
+
+/* ---------- settings ---------- */
+$("cfgb").onclick=()=>{$("cfg").classList.toggle("show");if(cfg){$("c_o").value=cfg.o;$("c_r").value=cfg.r}};
+$("c_c").onclick=()=>$("cfg").classList.remove("show");
+$("c_x").onclick=()=>{cfg=null;localStorage.removeItem(CK);$("c_t").value="";$("c_st").textContent="تم فصل الربط، وبقيت البيانات على الجهاز.";setSync("")};
+$("c_s").onclick=async()=>{
+  const o=$("c_o").value.trim(),r=$("c_r").value.trim(),t=$("c_t").value.trim()||(cfg&&cfg.t);
+  if(!o||!r||!t){$("c_st").textContent="أكمل الحقول الثلاثة.";return}
+  $("c_st").textContent="جارٍ الاختبار…";
+  try{
+    const x=await fetch("https://api.github.com/repos/"+o+"/"+r,{headers:{"Authorization":"Bearer "+t,"Accept":"application/vnd.github+json"}});
+    if(!x.ok){$("c_st").textContent=x.status===404?"لم أجد المستودع، تأكد من الاسم ومن صلاحية التوكن عليه.":"التوكن مرفوض.";return}
+    const j=await x.json();
+    if(!j.private&&!confirm("هذا المستودع عام وسيقرأ الجميع فوائدك. هل تريد المتابعة؟"))return;
+    if(j.permissions&&!j.permissions.push){$("c_st").textContent="التوكن لا يملك صلاحية الكتابة (Contents: Read and write).";return}
+    cfg={o,r,t};localStorage.setItem(CK,JSON.stringify(cfg));$("c_t").value="";
+    $("c_st").textContent="تم الربط.";$("cfg").classList.remove("show");sync();
+  }catch(e){$("c_st").textContent="تعذر الاتصال بـ GitHub."}
+};
+
+render();
+if(cfg)sync();else{setSync("غير مربوط بـ GitHub");}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cfg&&!dirty)sync()});
+</script>
+</body>
+</html>
